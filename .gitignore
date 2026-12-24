@@ -42,3 +42,8 @@ next-env.d.ts
 
 # registry build output
 /public/r
+
+# private notes (kept on disk for agents, not published)
+/roadmap/
+/roadmap.md
+openscreen-demo-plan.md
