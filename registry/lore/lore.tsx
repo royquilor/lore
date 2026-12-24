@@ -37,8 +37,9 @@ const rest = [
   { x: 2, y: -1, r: 6 },
 ]
 
-// Hand-set "random" landing spot per letter of the name, reused in turn for longer names, so the server and the browser
-// draw the same thing. `x` is how far past the items' reach the letter lands, `y` its sideways jumble, `r` its tilt.
+// Hand-set "random" landing spot per letter of the name, so the server and the browser draw the same thing. `x` sets the
+// order letters land in (smallest nearest the pile), `y` the sideways jumble, `r` the tilt. A longer name takes them nine
+// letters at a time, each nine landing past the last.
 const scatter = [
   { x: 135, y: -8, r: -22 },
   { x: 95, y: 11, r: 18 },
@@ -73,17 +74,49 @@ function placeItem(dir: Direction, p: Pose, widthPx: number, pilePx: number, s: 
   return { x: p.y * s, y: -p.x * s * VERTICAL, rotate: -p.rotate }
 }
 
-// How far a letter travels past the pile when it opens up or down: clear of the pile's height, the reach, and a spread.
-const fall = (sx: number, reach: number, s: number) => (20 + reach * VERTICAL + 8 + (sx - 52) * 0.33) * s
+// Where a letter rests before it hops: `x` its left edge in px from the row's left edge, `w` its width.
+type Rest = { x: number; w: number }
 
-// Where a letter lands, as a move from where it rests (`restX`, px from the row's left edge).
-function placeLetter(dir: Direction, l: (typeof scatter)[number], restX: number, pilePx: number, reach: number, s: number): Placed {
-  const lands = (reach + 15 + (l.x - 52) * 0.94) * s
-  if (dir === "right") return { x: lands - restX, y: l.y * s, rotate: l.r }
-  if (dir === "left") return { x: pilePx - lands - restX, y: l.y * s, rotate: -l.r }
-  const along = fall(l.x, reach, s)
-  return { x: l.y * 2 * s, y: dir === "down" ? along : -along, rotate: dir === "down" ? l.r : -l.r }
+// Each table entry's place in the landing order.
+const rankOf = scatter.map((l) => scatter.filter((m) => m.x < l.x).length)
+
+/**
+ * Where each letter of the name lands, as a move from where it rests. Every letter gets its own slot, as wide as the letter
+ * is once tilted plus a gap, so no two overlap however long the name is. Right and left lay the slots out past the open
+ * items; up and down lay them in a row above or below the pile. `em` is the name's font size in px, `s` the size's scale.
+ */
+function placeLetters(dir: Direction, rests: readonly Rest[], em: number, pilePx: number, reach: number, s: number): Placed[] {
+  const n = rests.length
+  const tilt = rests.map((_, j) => scatter[j % scatter.length])
+  // Slot order: nine at a time, jumbled within each nine by the table.
+  const slotOf = rests.map((_, j) => {
+    const first = j - (j % scatter.length)
+    const rank = rests.slice(first, Math.min(n, first + scatter.length)).filter((_, k) => rankOf[k] < rankOf[j % scatter.length]).length
+    return first + rank
+  })
+  // A tilted letter's width: its own plus the slant of its ink, about 0.7em tall.
+  const pitch = rests.map((r, j) => {
+    const a = (Math.abs(tilt[j].r) * Math.PI) / 180
+    return r.w * Math.cos(a) + 0.7 * em * Math.sin(a) + 0.15 * em
+  })
+  const bySlot = rests.map((_, j) => j).sort((a, b) => slotOf[a] - slotOf[b])
+  const offset: number[] = []
+  bySlot.reduce((at, j) => ((offset[j] = at), at + pitch[j]), 0)
+
+  const past = (reach + 15) * s
+  return rests.map((r, j) => {
+    const l = tilt[j]
+    const centred = (pitch[j] - r.w) / 2
+    if (dir === "right") return { x: past + offset[j] + centred - r.x, y: l.y * s, rotate: l.r }
+    if (dir === "left") return { x: pilePx - past - offset[j] - pitch[j] + centred - r.x, y: l.y * s, rotate: -l.r }
+    const along = (20 + reach * VERTICAL + 14 + (l.y + 12) * 0.5) * s
+    return { x: offset[j] + centred - r.x, y: dir === "down" ? along : -along, rotate: dir === "down" ? l.r : -l.r }
+  })
 }
+
+// Before the letters are measured (on the server): a guess at where they rest, so the first frame is close.
+const guessRests = (count: number, pilePx: number, em: number, s: number): Rest[] =>
+  Array.from({ length: count }, (_, j) => ({ x: pilePx + 18 * s + j * 0.6 * em, w: 0.6 * em }))
 
 export type LoreProps = {
   /** The things in the pile, bottom first: the last one is on top. Write them with `defineLore([...])`. At most 8 are drawn. */
@@ -169,7 +202,7 @@ export function Lore({
   const pileWidth = widest * s
 
   const [side, setSide] = useState<Direction>(direction === "auto" ? "right" : direction)
-  const [restAt, setRestAt] = useState<number[]>([])
+  const [rests, setRests] = useState<{ at: Rest[]; em: number } | null>(null)
   const [open, setOpen] = useState<number | null>(null)
   const [fanned, setFanned] = useState(false)
   const row = useRef<HTMLDivElement>(null)
@@ -223,19 +256,21 @@ export function Lore({
 
   // Runs as the pointer or focus enters the pile, before it opens: notes where the letters rest and picks the side.
   const arm = () => {
-    const at = [...(row.current?.querySelectorAll<HTMLElement>("[data-lore-letter]") ?? [])].map((el) => el.offsetLeft)
-    setRestAt(at)
+    const els = [...(row.current?.querySelectorAll<HTMLElement>("[data-lore-letter]") ?? [])]
+    const at = els.map((el) => ({ x: el.offsetLeft, w: el.offsetWidth }))
+    const em = els.length ? parseFloat(getComputedStyle(els[0]).fontSize) : font * 16
+    setRests({ at, em })
     if (direction !== "auto") return setSide(direction)
     const rect = pile.current?.getBoundingClientRect()
     if (!rect) return
     const edge = 12
     const box = bounds?.current?.getBoundingClientRect() ?? { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: window.innerHeight }
     const letters = showName && scatterName
-    const lands = (dir: Direction) => at.map((x, k) => placeLetter(dir, scatter[k % scatter.length], x, pileWidth, reach, s))
-    const rightEnd = Math.max(reach * s, ...(letters ? lands("right").map((l, k) => at[k] + l.x + 12 * s) : [0]))
-    const leftEnd = Math.min(pileWidth - reach * s, ...(letters ? lands("left").map((l, k) => at[k] + l.x) : [0]))
-    const downEnd = Math.max((40 + reach * VERTICAL) * s, ...(letters ? lands("down").map((l) => 20 * s + l.y + 12 * s) : [0]))
-    const upEnd = Math.min(-reach * VERTICAL * s, ...(letters ? lands("up").map((l) => 20 * s + l.y - 12 * s) : [0]))
+    const lands = (dir: Direction) => placeLetters(dir, at, em, pileWidth, reach, s)
+    const rightEnd = Math.max(reach * s, ...(letters ? lands("right").map((l, k) => at[k].x + l.x + at[k].w + 12 * s) : [0]))
+    const leftEnd = Math.min(pileWidth - reach * s, ...(letters ? lands("left").map((l, k) => at[k].x + l.x) : [0]))
+    const downEnd = Math.max((40 + reach * VERTICAL) * s, ...(letters ? lands("down").map((l) => 20 * s + l.y + em / 2) : [0]))
+    const upEnd = Math.min(-reach * VERTICAL * s, ...(letters ? lands("up").map((l) => 20 * s + l.y - em / 2) : [0]))
     const room: Record<Direction, number> = {
       right: box.right - edge - (rect.left + rightEnd),
       left: rect.left + leftEnd - box.left - edge,
@@ -421,7 +456,7 @@ export function Lore({
           scatter={scatterName && n > 0}
           side={side}
           pileWidth={pileWidth}
-          restAt={restAt}
+          rests={rests}
           reach={reach}
           scale={s}
           font={font}
@@ -442,7 +477,7 @@ function ScatterName({
   scatter: on,
   side,
   pileWidth,
-  restAt,
+  rests,
   reach,
   scale,
   font,
@@ -453,11 +488,15 @@ function ScatterName({
   scatter: boolean
   side: Direction
   pileWidth: number
-  restAt: number[]
+  rests: { at: Rest[]; em: number } | null
   reach: number
   scale: number
   font: number
 }) {
+  const count = [...name].filter((char) => char !== " ").length
+  const em = rests?.em ?? font * 16
+  const at = rests?.at.length === count ? rests.at : guessRests(count, pileWidth, em, scale)
+  const lands = placeLetters(side, at, em, pileWidth, reach, scale)
   let k = 0
   return (
     <Tag style={{ fontSize: `${font}rem` }} className={cn("whitespace-pre", className)}>
@@ -466,8 +505,7 @@ function ScatterName({
         {[...name].map((char, i) => {
           if (char === " ") return " "
           const j = k++
-          const restX = restAt[j] ?? pileWidth + (18 + j * 9) * scale
-          const { x, y, rotate } = placeLetter(side, scatter[j % scatter.length], restX, pileWidth, reach, scale)
+          const { x, y, rotate } = lands[j]
           return (
             <span
               key={i}
