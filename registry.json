@@ -77,28 +77,9 @@
           "path": "registry/lore-example/lore-example.tsx",
           "type": "registry:component",
           "target": "components/lore-example.tsx"
-        },
-        {
-          "path": "public/demo/ada/portrait.jpg",
-          "type": "registry:file",
-          "target": "public/demo/ada/portrait.jpg"
-        },
-        {
-          "path": "public/demo/ada/daguerreotype.jpg",
-          "type": "registry:file",
-          "target": "public/demo/ada/daguerreotype.jpg"
-        },
-        {
-          "path": "public/demo/ada/bernoulli.jpg",
-          "type": "registry:file",
-          "target": "public/demo/ada/bernoulli.jpg"
-        },
-        {
-          "path": "public/demo/ada/jacquard.jpg",
-          "type": "registry:file",
-          "target": "public/demo/ada/jacquard.jpg"
         }
-      ]
+      ],
+      "docs": "The example's pictures load from jsDelivr (this repo at v0.1.0). Replace them with your own in public/ before going live."
     },
     {
       "name": "lore-skill",

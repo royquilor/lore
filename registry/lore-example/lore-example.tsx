@@ -2,6 +2,10 @@ import { Lore, defineLore } from "@/components/lore"
 
 // An example to copy from: Ada Lovelace's Lore, made only of public-domain pictures and her own words (sources in CREDITS.md).
 // Swap the pictures for your own (put them in /public), the alt text for what is really in them, and the name for yours.
+// The pictures load from this repo through jsDelivr, so the example works as soon as it's installed. Yours go in /public
+// with paths like "/me/photo.jpg". (A shadcn registry only carries text, so it can't copy pictures into your project.)
+const pictures = "https://cdn.jsdelivr.net/gh/royquilor/lore@v0.1.0/public/demo/ada"
+
 // Bottom of the pile first: the last item is on top, so it's what people see first.
 export const exampleLore = defineLore([
   {
@@ -16,23 +20,23 @@ export const exampleLore = defineLore([
   },
   {
     type: "photo",
-    image: { src: "/demo/ada/bernoulli.jpg", width: 1200, height: 840 },
+    image: { src: `${pictures}/bernoulli.jpg`, width: 1200, height: 840 },
     alt: "My table of steps for the engine to compute Bernoulli numbers, from Note G (1843)",
   },
   {
     type: "photo",
-    image: { src: "/demo/ada/jacquard.jpg", width: 795, height: 1200 },
+    image: { src: `${pictures}/jacquard.jpg`, width: 795, height: 1200 },
     alt: "A portrait of Joseph Marie Jacquard woven in silk on a Jacquard loom from punched cards",
   },
   {
     type: "video",
-    image: { src: "/demo/ada/daguerreotype.jpg", width: 740, height: 1018 },
+    image: { src: `${pictures}/daguerreotype.jpg`, width: 740, height: 1018 },
     alt: "The Story of Ada Lovelace, a short film by the IET",
     youtube: "J7ITqnEmf-g",
   },
   {
     type: "photo",
-    image: { src: "/demo/ada/portrait.jpg", width: 835, height: 1200 },
+    image: { src: `${pictures}/portrait.jpg`, width: 835, height: 1200 },
     alt: "My portrait, a watercolour by Alfred Edward Chalon, around 1840",
   },
 ])

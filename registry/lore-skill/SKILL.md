@@ -70,7 +70,7 @@ Put item lists in their own file (e.g. `lib/lore.ts`) when there are more than t
 ## Add-ons
 
 - **Real-looking paper for notes:** `npx shadcn@latest add royquilor/lore/lore-paper`, then `import { LorePaper } from "@/components/lore/lore-paper"` and `<Lore notePaper={LorePaper} … />`. Needs WebGL2; without it the note stays flat paper.
-- **An example to copy:** `npx shadcn@latest add royquilor/lore/lore-example` adds `components/lore-example.tsx` (Ada Lovelace's Lore) and its pictures in `public/demo/ada/`. Replace them with the user's own before going live.
+- **An example to copy:** `npx shadcn@latest add royquilor/lore/lore-example` adds `components/lore-example.tsx` (Ada Lovelace's Lore). Its pictures load from jsDelivr (this repo, pinned to a tag), because a shadcn registry only carries text files. Replace them with the user's own, in `public/`, before going live.
 
 ## Rules
 
