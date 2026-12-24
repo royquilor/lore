@@ -85,7 +85,7 @@ export function Playground() {
         <Lore
           items={exampleLore}
           name="Ada Lovelace"
-          nameAs="h1"
+          nameAs="p"
           effect={effect}
           size={size}
           direction={direction}
