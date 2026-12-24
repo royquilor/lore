@@ -19,6 +19,8 @@
       }
     ],
     "paths": {
+      "@/components/lore": ["./registry/lore/lore.tsx"],
+      "@/components/lore/lore-paper": ["./registry/lore-paper/lore-paper.tsx"],
       "@/*": ["./*"]
     }
   },

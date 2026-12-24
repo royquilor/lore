@@ -1,0 +1,6 @@
+---
+description: Lore repo rules. Read AGENTS.md.
+alwaysApply: true
+---
+
+Follow AGENTS.md at the repo root. In short: `registry/` must work in any React + Tailwind v4 project (no next/*, relative imports, Base UI directly, safeItems on every item); `app/` uses shadcn/ui from `components/ui` with semantic tokens and `gap-*`.

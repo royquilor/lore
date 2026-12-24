@@ -1,0 +1,118 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "lore",
+  "homepage": "https://github.com/royquilor/lore",
+  "items": [
+    {
+      "name": "lore",
+      "type": "registry:component",
+      "title": "Lore",
+      "description": "A small pile of things that say who you are (photos, a video, a note) beside your name. It fans open on hover or tap, the name's letters scatter out of the way, and each item opens full screen.",
+      "author": "Roy Quilor (https://royquilor.com)",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/lore/lore.tsx",
+          "type": "registry:component",
+          "target": "components/lore/index.tsx"
+        },
+        {
+          "path": "registry/lore/lore-items.ts",
+          "type": "registry:component",
+          "target": "components/lore/lore-items.ts"
+        },
+        {
+          "path": "registry/lore/lore-effects.ts",
+          "type": "registry:component",
+          "target": "components/lore/lore-effects.ts"
+        },
+        {
+          "path": "registry/lore/lore-note.tsx",
+          "type": "registry:component",
+          "target": "components/lore/lore-note.tsx"
+        },
+        {
+          "path": "registry/lore/lore-icons.tsx",
+          "type": "registry:component",
+          "target": "components/lore/lore-icons.tsx"
+        }
+      ],
+      "docs": "Lore is in components/lore. Import it with `import { Lore, defineLore } from \"@/components/lore\"`. Needs Tailwind CSS v4. Docs and prompts for your agent: https://github.com/royquilor/lore"
+    },
+    {
+      "name": "lore-paper",
+      "type": "registry:component",
+      "title": "Lore paper",
+      "description": "Real-looking paper behind an open Lore note, drawn with Paper Shaders (WebGL2; falls back to flat paper).",
+      "dependencies": [
+        "@paper-design/shaders-react"
+      ],
+      "registryDependencies": [
+        "royquilor/lore/lore"
+      ],
+      "files": [
+        {
+          "path": "registry/lore-paper/lore-paper.tsx",
+          "type": "registry:component",
+          "target": "components/lore/lore-paper.tsx"
+        }
+      ],
+      "docs": "Pass it to Lore: `import { LorePaper } from \"@/components/lore/lore-paper\"` then `<Lore notePaper={LorePaper} ... />`."
+    },
+    {
+      "name": "lore-example",
+      "type": "registry:block",
+      "title": "Lore example",
+      "description": "Ada Lovelace's Lore, made of public-domain pictures and her own words: a ready-made example to copy and change.",
+      "registryDependencies": [
+        "royquilor/lore/lore"
+      ],
+      "files": [
+        {
+          "path": "registry/lore-example/lore-example.tsx",
+          "type": "registry:component",
+          "target": "components/lore-example.tsx"
+        },
+        {
+          "path": "public/demo/ada/portrait.jpg",
+          "type": "registry:file",
+          "target": "public/demo/ada/portrait.jpg"
+        },
+        {
+          "path": "public/demo/ada/daguerreotype.jpg",
+          "type": "registry:file",
+          "target": "public/demo/ada/daguerreotype.jpg"
+        },
+        {
+          "path": "public/demo/ada/bernoulli.jpg",
+          "type": "registry:file",
+          "target": "public/demo/ada/bernoulli.jpg"
+        },
+        {
+          "path": "public/demo/ada/jacquard.jpg",
+          "type": "registry:file",
+          "target": "public/demo/ada/jacquard.jpg"
+        }
+      ]
+    },
+    {
+      "name": "lore-skill",
+      "type": "registry:item",
+      "title": "Lore guide for your agent",
+      "description": "Installs a skill that teaches your coding agent how to add, change and check Lore in your project.",
+      "files": [
+        {
+          "path": "registry/lore-skill/SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/lore/SKILL.md"
+        }
+      ],
+      "docs": "Your agent's guide to Lore is in .claude/skills/lore/SKILL.md."
+    }
+  ]
+}
