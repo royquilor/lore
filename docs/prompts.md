@@ -6,8 +6,8 @@ Change the parts in [brackets].
 ## 1. Add Lore to my portfolio
 
 > Add Lore to my portfolio, next to my name at the top of the home page.
-> Install it with `npx shadcn@latest add royquilor/lore/lore royquilor/lore/lore-skill`, then read
-> `.claude/skills/lore/SKILL.md` (or https://github.com/royquilor/lore/blob/main/registry/lore-skill/SKILL.md) and follow it.
+> Install it with `npx shadcn@latest add royquilor/lore/lore#v0.1.0 royquilor/lore/lore-skill#v0.1.0`, then read
+> `.claude/skills/lore/SKILL.md` (or https://github.com/royquilor/lore/blob/v0.1.0/registry/lore-skill/SKILL.md) and follow it.
 > Use the photos in [public/me]. Write the alt text from what's in each photo and show it to me before you finish.
 > My name is [Your Name].
 
@@ -32,7 +32,7 @@ Change the parts in [brackets].
 ## 5. Try it before using my own photos
 
 > Add the Lore example to a new page at /lore-test so I can see how it works:
-> `npx shadcn@latest add royquilor/lore/lore-example`. Then show me the page.
+> `npx shadcn@latest add royquilor/lore/lore-example#v0.1.0`. Then show me the page.
 
 ## Tips
 
